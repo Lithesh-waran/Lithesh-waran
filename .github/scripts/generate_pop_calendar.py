@@ -56,11 +56,11 @@ def build_svg(calendar):
     gap = 3
     step = cell + gap
     pad_x = 18
-    pad_y = 36
+    pad_y = 38
     width = pad_x * 2 + len(weeks) * step - gap
     height = pad_y + 7 * step - gap + 18
 
-    rects = []
+    tiles = []
     for w_idx, week in enumerate(weeks):
         for d_idx, day in enumerate(week["contributionDays"]):
             x = pad_x + w_idx * step
@@ -70,37 +70,52 @@ def build_svg(calendar):
             color = LEVEL_COLORS.get(level, "#161b22")
             date = day["date"]
 
+            # Minesweeper-style staggered reveal + pop delay
+            seed = (w_idx * 13 + d_idx * 29 + (w_idx ^ d_idx) * 7) % 53
+            delay = round(seed * 0.08, 2)
+
             if count > 0:
-                delay = round(((w_idx * 7 + d_idx) * 37 % 40) * 0.12, 2)
-                dur = round(2.2 + ((w_idx + d_idx) % 5) * 0.35, 2)
-                style = f'style="animation: pop {dur}s ease-in-out {delay}s infinite;"'
-                cls = 'class="active"'
+                tiles.append(
+                    f'<g class="cell">'
+                    f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" fill="#21262d" stroke="#30363d" stroke-width="1" />'
+                    f'<rect class="reveal-active" x="{x}" y="{y}" width="{cell}" height="{cell}" fill="{color}" '
+                    f'style="animation: msPop 6s steps(4, end) {delay}s infinite;">'
+                    f"<title>{date}: {count} contributions</title></rect>"
+                    f"</g>"
+                )
             else:
-                style = ""
-                cls = ""
+                tiles.append(
+                    f'<g class="cell">'
+                    f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" fill="#21262d" stroke="#30363d" stroke-width="1" />'
+                    f'<rect class="reveal-empty" x="{x}" y="{y}" width="{cell}" height="{cell}" fill="#161b22" '
+                    f'style="animation: msEmpty 6s steps(2, end) {delay}s infinite;">'
+                    f"<title>{date}: 0 contributions</title></rect>"
+                    f"</g>"
+                )
 
-            rects.append(
-                f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
-                f'fill="{color}" {cls} {style}>'
-                f"<title>{date}: {count} contributions</title></rect>"
-            )
-
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="{USERNAME} contribution calendar">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" shape-rendering="crispEdges" role="img" aria-label="{USERNAME} Minesweeper pixel contribution calendar">
   <style>
     .bg {{ fill: #0d1117; stroke: #30363d; stroke-width: 1; }}
-    .title {{ fill: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 600; }}
+    .title {{ fill: #c9d1d9; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }}
     .accent {{ fill: #39d353; }}
-    .active {{ transform-box: fill-box; transform-origin: center; }}
-    @keyframes pop {{
-      0%, 100% {{ transform: scale(1); opacity: 0.9; }}
-      50% {{ transform: scale(1.22); opacity: 1; }}
+    .reveal-active, .reveal-empty {{ transform-box: fill-box; transform-origin: center; opacity: 0; }}
+    @keyframes msPop {{
+      0%, 8% {{ opacity: 0; transform: scale(0.4); }}
+      14% {{ opacity: 1; transform: scale(1.25); }}
+      20%, 85% {{ opacity: 1; transform: scale(1); }}
+      95%, 100% {{ opacity: 0; transform: scale(0.4); }}
+    }}
+    @keyframes msEmpty {{
+      0%, 8% {{ opacity: 0; }}
+      16%, 85% {{ opacity: 1; }}
+      95%, 100% {{ opacity: 0; }}
     }}
   </style>
-  <rect class="bg" x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="10" />
-  <text class="title" x="{pad_x}" y="22">
-    <tspan class="accent">{total}</tspan> contributions in the last year
+  <rect class="bg" x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" />
+  <text class="title" x="{pad_x}" y="23">
+    [<tspan class="accent">{total}</tspan>] CONTRIBUTIONS · MINESWEEPER PIXEL GRID
   </text>
-  {"".join(rects)}
+  {"".join(tiles)}
 </svg>
 """
     return svg
