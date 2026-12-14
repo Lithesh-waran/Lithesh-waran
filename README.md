@@ -84,9 +84,9 @@ Edge AI-powered drowsiness detection system for heavy-vehicle drivers.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lithesh-waran/Lithesh-waran/output/pacman-contribution-graph-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Lithesh-waran/Lithesh-waran/output/pacman-contribution-graph.svg" />
-    <img src="https://ghchart.rshah.org/39D353/Lithesh-waran" width="100%" alt="Animated GitHub contribution calendar" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lithesh-waran/Lithesh-waran/main/profile-3d-contrib/profile-night-green.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Lithesh-waran/Lithesh-waran/main/profile-3d-contrib/profile-green-animate.svg" />
+    <img src="https://raw.githubusercontent.com/Lithesh-waran/Lithesh-waran/main/profile-3d-contrib/profile-green-animate.svg" width="100%" alt="3D Isometric GitHub contribution calendar" />
   </picture>
 </p>
 
